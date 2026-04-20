@@ -93,7 +93,8 @@ amd_comgr_status_t Symbolizer::symbolize(uint64_t Address, bool IsCode,
   llvm::raw_string_ostream OS(Result);
   llvm::symbolize::PrinterConfig Config = getDefaultPrinterConfig();
   llvm::symbolize::Request Request{"", Address};
-  auto Printer = std::make_unique<llvm::symbolize::LLVMPrinter>(OS, OS, Config);
+  auto EH = [&](const llvm::ErrorInfoBase &, llvm::StringRef) {};
+  auto Printer = std::make_unique<llvm::symbolize::LLVMPrinter>(OS, EH, Config);
 
   if (IsCode) {
     auto ResOrErr = SymbolizerImpl.symbolizeInlinedCode(

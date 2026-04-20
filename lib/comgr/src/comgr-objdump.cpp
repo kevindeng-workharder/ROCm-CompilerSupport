@@ -39,7 +39,7 @@
 #include "comgr-objdump.h"
 #include "comgr.h"
 #include "lld/Common/TargetOptionsCommandFlags.h"
-#include "llvm/ADT/Optional.h"
+
 #include "llvm/ADT/STLExtras.h"
 #include "llvm/ADT/StringExtras.h"
 #include "llvm/CodeGen/CommandFlags.h"
@@ -83,6 +83,7 @@
 #include "llvm/Support/raw_ostream.h"
 #include "llvm/TargetParser/Host.h"
 #include "llvm/TargetParser/Triple.h"
+#include <optional>
 #include <algorithm>
 #include <cctype>
 #include <cstring>
@@ -1460,16 +1461,16 @@ void llvm::DisassemHelper::DisassembleObject(const ObjectFile *Obj,
       for (const auto &Symb : Symbols) {
         uint64_t Address = Symb.Addr;
         StringRef Name = Symb.Name;
-        if (Name.startswith("$d")) {
+        if (Name.starts_with("$d")) {
           DataMappingSymsAddr.push_back(Address - SectionAddr);
         }
-        if (Name.startswith("$x")) {
+        if (Name.starts_with("$x")) {
           TextMappingSymsAddr.push_back(Address - SectionAddr);
         }
-        if (Name.startswith("$a")) {
+        if (Name.starts_with("$a")) {
           TextMappingSymsAddr.push_back(Address - SectionAddr);
         }
-        if (Name.startswith("$t")) {
+        if (Name.starts_with("$t")) {
           TextMappingSymsAddr.push_back(Address - SectionAddr);
         }
       }
@@ -2145,7 +2146,7 @@ void llvm::DisassemHelper::printRawClangAST(const ObjectFile *Obj) {
     ClangASTSectionName = "clangast";
   }
 
-  Optional<object::SectionRef> ClangASTSection;
+  std::optional<object::SectionRef> ClangASTSection;
   for (auto Sec : toolSectionFilter(*Obj)) {
     StringRef Name;
     auto NameOrErr = Sec.getName();
@@ -2188,7 +2189,7 @@ void llvm::DisassemHelper::printFaultMaps(const ObjectFile *Obj) {
     return;
   }
 
-  Optional<object::SectionRef> FaultMapSection;
+  std::optional<object::SectionRef> FaultMapSection;
 
   for (auto Sec : toolSectionFilter(*Obj)) {
     StringRef Name;

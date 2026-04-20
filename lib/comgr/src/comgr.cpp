@@ -50,6 +50,8 @@
 #include "llvm/Object/ObjectFile.h"
 #include "llvm/Support/TargetSelect.h"
 #include "llvm/IR/Constants.h"
+#include "llvm/IR/Module.h"
+#include "llvm/IR/GlobalVariable.h"
 #include <fstream>
 #include <mutex>
 #include <string>
@@ -1289,7 +1291,7 @@ amd_comgr_status_t AMD_COMGR_API
     // Pointer to the currently selected log stream.
     raw_ostream *LogP = &LogS;
 
-    if (Optional<StringRef> RedirectLogs = env::getRedirectLogs()) {
+    if (std::optional<llvm::StringRef> RedirectLogs = env::getRedirectLogs()) {
       StringRef RedirectLog = *RedirectLogs;
       if (RedirectLog == "stdout") {
         LogP = &outs();
@@ -2027,7 +2029,7 @@ amd_comgr_populate_name_expression_map(amd_comgr_data_t Data,
         }
         StringRef SecName = std::move(SecNameOrError.get());
 
-        if (SecName.equals(StringRef(".rodata")))
+        if (SecName == StringRef(".rodata"))
           rodataShdr = Shdr;
       }
     }
